@@ -1,0 +1,29 @@
+{
+  "name": "activity-10-polling",
+  "version": "1.0.0",
+  "description": "Real-time Updates and Polling mechanisms - W3.5 Activity 10",
+  "main": "index.html",
+  "scripts": {
+    "start": "serve -s . -p 3000",
+    "dev": "live-server --port=3000",
+    "test": "echo \"Test the polling system by opening different tabs\" && exit 0"
+  },
+  "keywords": [
+    "real-time",
+    "polling",
+    "websockets",
+    "server-sent-events",
+    "api",
+    "w3.5"
+  ],
+  "dependencies": {
+    "chart.js": "^4.4.0"
+  },
+  "devDependencies": {
+    "serve": "^14.2.1",
+    "live-server": "^1.2.2"
+  },
+  "stackblitz": {
+    "startCommand": "npm start"
+  }
+}

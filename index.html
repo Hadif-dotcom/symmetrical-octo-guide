@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-time Data Updates - Activity 10</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        .demo-selector {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .demo-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        .demo-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .demo-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .btn-iss { background: #3498db; color: white; }
+        .btn-crypto { background: #f39c12; color: white; }
+        .btn-pokemon { background: #e74c3c; color: white; }
+        .btn-websocket { background: #9b59b6; color: white; }
+        .btn-sse { background: #27ae60; color: white; }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #ecf0f1;
+            border-radius: 8px;
+            flex-wrap: wrap;
+        }
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-warning { background: #f39c12; color: white; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-info { background: #3498db; color: white; }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .data-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border-left: 4px solid #3498db;
+        }
+        .data-card h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .polling-indicator {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .polling-indicator.fetching { background: #f39c12; color: white; }
+        .polling-indicator.success { background: #27ae60; color: white; }
+        .polling-indicator.error { background: #e74c3c; color: white; }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .notification-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .notification {
+            background: white;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border-left: 4px solid #3498db;
+            min-width: 300px;
+            animation: slideIn 0.3s ease-out;
+        }
+        .notification-success { border-left-color: #27ae60; }
+        .notification-warning { border-left-color: #f39c12; }
+        .notification-error { border-left-color: #e74c3c; }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .stats-panel {
+            background: #2c3e50;
+            color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 6px;
+            padding: 15px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .websocket-demo, .sse-demo {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px dashed #bdc3c7;
+        }
+        .connection-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        .status-connected { background: #d5f4e6; color: #27ae60; }
+        .status-disconnected { background: #fadbd8; color: #e74c3c; }
+        .status-connecting { background: #fef9e7; color: #f39c12; }
+
+        .message-log {
+            background: #2c3e50;
+            color: #ecf0f1;
+            border-radius: 6px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        .log-entry {
+            margin-bottom: 8px;
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .log-timestamp {
+            color: #95a5a6;
+            font-size: 0.8em;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            .controls { flex-direction: column; gap: 10px; }
+            .demo-buttons { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔄 Real-time Data Updates</h1>
+        <p style="text-align: center; color: #7f8c8d; font-size: 1.1em;">
+            Explore different real-time data update mechanisms: polling, WebSockets, and Server-Sent Events
+        </p>
+
+        <div class="demo-selector">
+            <h3>Choose Your Real-time Adventure!</h3>
+            <div class="demo-buttons">
+                <button class="demo-btn btn-iss" onclick="startISSTracking()">🛰️ ISS Tracker</button>
+                <button class="demo-btn btn-crypto" onclick="startCryptoTracking()">💰 Crypto Prices</button>
+                <button class="demo-btn btn-pokemon" onclick="startPokemonTracking()">⚡ Pokemon Team</button>
+                <button class="demo-btn btn-websocket" onclick="demonstrateWebSocket()">🔌 WebSocket Demo</button>
+                <button class="demo-btn btn-sse" onclick="demonstrateSSE()">📡 Server-Sent Events</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <button class="btn-success" onclick="dashboard.manualRefreshAll()">🔄 Manual Refresh</button>
+                <button class="btn-warning" onclick="pauseAllPolling()">⏸️ Pause All</button>
+                <button class="btn-info" onclick="resumeAllPolling()">▶️ Resume All</button>
+            </div>
+            <div class="control-group">
+                <label>Performance Mode:</label>
+                <button class="btn-info" onclick="pollingManager.setPerformanceMode('eco')">🌱 Eco</button>
+                <button class="btn-success" onclick="pollingManager.setPerformanceMode('normal')">⚡ Normal</button>
+                <button class="btn-danger" onclick="pollingManager.setPerformanceMode('performance')">🚀 Performance</button>
+            </div>
+        </div>
+
+        <div class="data-grid" id="dataGrid">
+            <!-- Dynamic data cards will be inserted here -->
+        </div>
+
+        <div class="chart-container">
+            <canvas id="realTimeChart" width="400" height="200"></canvas>
+        </div>
+
+        <!-- WebSocket Demo Section -->
+        <div class="websocket-demo" id="websocketDemo" style="display: none;">
+            <h3>🔌 WebSocket Real-time Connection</h3>
+            <p>Status: <span class="connection-status status-disconnected" id="wsStatus">Disconnected</span></p>
+            <p>WebSockets provide bidirectional, real-time communication between client and server.</p>
+            <button onclick="connectWebSocket()">Connect WebSocket</button>
+            <button onclick="disconnectWebSocket()">Disconnect</button>
+            <button onclick="sendWebSocketMessage()">Send Test Message</button>
+            <div class="message-log" id="wsMessageLog">
+                <div class="log-entry">
+                    <span class="log-timestamp">[Ready]</span> Click "Connect WebSocket" to start
+                </div>
+            </div>
+        </div>
+
+        <!-- Server-Sent Events Demo Section -->
+        <div class="sse-demo" id="sseDemo" style="display: none;">
+            <h3>📡 Server-Sent Events Stream</h3>
+            <p>Status: <span class="connection-status status-disconnected" id="sseStatus">Disconnected</span></p>
+            <p>Server-Sent Events provide one-way real-time updates from server to client.</p>
+            <button onclick="connectSSE()">Connect SSE Stream</button>
+            <button onclick="disconnectSSE()">Disconnect</button>
+            <div class="message-log" id="sseMessageLog">
+                <div class="log-entry">
+                    <span class="log-timestamp">[Ready]</span> Click "Connect SSE Stream" to start
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-panel">
+            <h3>📊 Polling Statistics</h3>
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-value" id="activePollers">0</div>
+                    <div>Active Pollers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalRequests">0</div>
+                    <div>Total Requests</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avgResponseTime">0ms</div>
+                    <div>Avg Response Time</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="errorRate">0%</div>
+                    <div>Error Rate</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification-container" id="notificationContainer">
+        <!-- Notifications will appear here -->
+    </div>
+
+    <script src="polling-manager.js?v=20260308-2"></script>
+    <script src="dashboard.js?v=20260308-2"></script>
+    <script src="data-sources.js?v=20260308-2"></script>
+    <script src="visualizer.js?v=20260308-2"></script>
+    <script src="real-time-demos.js?v=20260308-2"></script>
+    <script src="app.js?v=20260308-2"></script>
+</body>
+</html>
